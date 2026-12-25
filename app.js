@@ -5,7 +5,7 @@ import axiosRetry from 'axios-retry'
 import _ from 'lodash'
 import {mean} from 'mathjs'
 import dayjs from 'dayjs-with-plugins'
-import yahooFinance from 'yahoo-finance2'
+import YahooFinance from 'yahoo-finance2'
 import {google} from 'googleapis'
 import OpenAI from 'openai'
 import assert from 'node:assert'
@@ -20,7 +20,7 @@ const env = {
 
 process.env.TZ = 'America/New_York'
 const config = {
-  chatApiParams: {model: 'gpt-5-mini-2025-08-07'}, // See https://platform.openai.com/docs/api-reference/chat/create
+  chatApiParams: {model: 'gpt-6.1-terra'}, // See https://platform.openai.com/docs/api-reference/chat/create
   openAiApiKey: process.env.OPENAI_API_KEY,
   vestaBoardApiKey: process.env.VESTABOARD_READ_WRITE_KEY,
   doWrites: env.isProd,  // Set this flag to true locally to do writes to the board
@@ -119,6 +119,7 @@ google.options({auth: google.auth.fromJSON(config.googleTasks.token)})
 const taskApi = google.tasks('v1')
 const board = new Vestaboard(config.vestaBoardApiKey)
 const openai = new OpenAI({apiKey: config.openAiApiKey})
+const yahooFinance = new YahooFinance()
 
 const haiku = (prompt) => openai.chat.completions.create(Object.assign(config.chatApiParams, {messages: [{role: 'user', content: prompt}]}))
   .then(res => res.choices[0].message.content)
@@ -142,7 +143,19 @@ const weather = (url) => axios.get(url)
     descriptions: entries.map(e => e.shortForecast)
   })))
 
-const fetchTickerData = ({ticker, name}) => yahooFinance.quote(ticker).then(quote => Object.assign(quote, {name: name ?? ticker}))
+const stocks = (tickers) => yahooFinance.quote(tickers.map(({ticker}) => ticker), {return: 'object'}, {validateResult: false})
+  .then(quotes => tickers
+    .map(({ticker, name}) => Object.assign({}, quotes[ticker], {name: name ?? ticker}))
+    .filter(quote => {
+      const isValid = _.isFinite(quote.regularMarketPrice) && _.isFinite(quote.regularMarketChangePercent)
+      if (!isValid) console.warn(`Skipping ${quote.name}: no quote from Yahoo`)
+      return isValid
+    })
+  )
+  .then(quotes => {
+    assert(quotes.length > 0, 'No stock quotes from Yahoo')
+    return quotes
+  })
 
 const tasks = (maxDueDays) => {
   const fetchTaskList = (taskList) => taskApi.tasks
@@ -166,13 +179,13 @@ const jobs = {
     check: (date) => !jobs.stocks.check(date)
   },
   haiku: {
-    enabled: false,
+    enabled: true,
     run: () => haiku(config.haikuPrompt()).then(board.writeHaiku),
     check: (date) => !_.inRange(date.hour(), 2, 17) // Skip haikus between 2am and 5pm
   },
   stocks: {
     enabled: true,
-    run: () => Promise.all(config.tickers.map(fetchTickerData)).then(board.tickerTape),
+    run: () => stocks(config.tickers).then(board.tickerTape),
     check: (date) => _.inRange(date.hour(), 9, 17) && _.inRange(date.day(), 1, 6) //Weekdays, 9am to 5pm
   },
   tasks: {
