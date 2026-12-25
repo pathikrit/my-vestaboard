@@ -19,12 +19,12 @@
     "openai": "^4.44.0",
     "quotesy": "^1.0.10",
     "word-wrap": "^1.2.5",
-    "yahoo-finance2": "^2.11.3"
+    "yahoo-finance2": "^4.1.0"
   },
   "engines": {
     "npm": ">=8",
     "yarn": ">=1",
-    "node": ">=18 <20"
+    "node": ">=22"
   },
   "engineStrict": true
 }
