@@ -202,7 +202,7 @@ export class Vestaboard {
   }
 
   tickerTape = (quotes) => {
-    const f = _.sample([this.ticker1Cols, this.ticker2Cols])
+    const f = quotes.length < 2 * Vestaboard.ROWS ? this.ticker1Cols : _.sample([this.ticker1Cols, this.ticker2Cols])
     return f(_.chain(quotes).sortBy(quote => -Math.abs(quote.regularMarketChangePercent)))
   }
 
