@@ -24,7 +24,7 @@
   "engines": {
     "npm": ">=8",
     "yarn": ">=1",
-    "node": ">=22"
+    "node": ">=22 <25"
   },
   "engineStrict": true
 }
