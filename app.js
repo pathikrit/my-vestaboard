@@ -37,10 +37,10 @@ const config = {
       We live in NYC.
 
       Aidan:
-        Aidan loves exploring cool things in Rick's office and pretending to be a magician.        
+        Aidan loves math, magic, games and playing with little Kieran.
 
       Kieran:
-        Toddler baby boy - just suckling Nastenka's milk for now; loves Tigri and his brother Aidan
+        Toddler baby boy - loves suckling mama milk and following Aidan and Tigri around.
 
       Nastenka / Nastya:
         Nastenka loves to play with Aidan, Kieran & Tigri and cuddle & sleep with Rick.
@@ -75,25 +75,32 @@ const config = {
     maxDueDays: 7
   },
   tickers: [
+    {ticker: 'ANT'},
     {ticker: 'AAPL'},
     {ticker: 'AMZN'},
+    {ticker: 'AVUV'},
     {ticker: 'BTC-USD', name: 'BTC'},
     {ticker: 'CTA'},
     {ticker: 'DBMF'},
     {ticker: 'GOOGL'},
+    {ticker: 'IAU'},
     {ticker: 'KMLM'},
     {ticker: 'META'},
     {ticker: 'MSFT'},
+    {ticker: 'MTUM'},
     {ticker: 'NFLX'},
     {ticker: 'NVDA'},    
     {ticker: '^GSPC', name: 'SP500'},    
     {ticker: 'SNOW'},
-    {ticker: 'SOXL'},
-    {ticker: 'TQQQ'},
+    {ticker: 'SOXX'},
+    {ticker: 'QQQ'},
+    {ticker: 'SPCX'},
+    {ticker: 'SPMO'},
     {ticker: 'TSLA'},
-    {ticker: 'TSM', name: 'TSMC'},
-    {ticker: 'UGL'},
+    {ticker: 'UUP'},
+    {ticker: 'TSM', name: 'TSMC'},    
     {ticker: '^TYX', name: 'UST30'},
+    {ticker: 'XLP'},
     {ticker: 'YINN'},    
     {ticker: 'ZROZ'},
   ],
